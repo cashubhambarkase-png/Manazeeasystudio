@@ -1,0 +1,9 @@
+# Manazeeasy Netlify Redirects
+
+# App routes
+/login      /app.html     200
+/register   /app.html?action=register  302
+/admin      /mgmt-x7k29.html  200
+
+# SPA fallback - send everything else to index
+/*          /index.html   200

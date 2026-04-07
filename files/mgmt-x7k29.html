@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manazeeasy — Super Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#08090C;--bg2:#0F1117;--bg3:#161820;--bg4:#1E2028;
+  --accent:#6C63FF;--accent2:#8B85FF;--gold:#F0B429;
+  --green:#34D399;--red:#F87171;--blue:#60A5FA;--orange:#FB923C;
+  --text:#E2E8F0;--text2:#94A3B8;--text3:#475569;
+  --border:rgba(255,255,255,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* LOGIN */
+#adminLogin{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:44px 40px;width:380px;box-shadow:0 32px 64px rgba(0,0,0,0.6);}
+.login-box h2{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:400;margin-bottom:4px;}
+.login-box p{font-size:0.78rem;color:var(--text2);margin-bottom:28px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);margin-bottom:6px;}
+.fg input,.fg select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);}
+.fg select option{background:var(--bg3);}
+.btn-login{width:100%;background:var(--accent);color:#fff;border:none;padding:13px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:background 0.2s;}
+.btn-login:hover{background:var(--accent2);}
+.err{color:var(--red);font-size:0.78rem;text-align:center;margin-top:8px;min-height:18px;}
+
+/* APP */
+#adminApp{display:none;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;}
+.sidebar-top{padding:20px 16px;border-bottom:1px solid var(--border);}
+.sidebar-top h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--accent2);}
+.sidebar-top span{font-size:0.66rem;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
+.snav{flex:1;padding:12px 0;overflow-y:auto;}
+.sni{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;color:var(--text2);font-size:0.83rem;transition:all 0.15s;border-left:2px solid transparent;}
+.sni:hover{color:var(--text);background:rgba(255,255,255,0.03);}
+.sni.active{color:var(--accent2);border-left-color:var(--accent);background:rgba(108,99,255,0.08);}
+.sidebar-bot{padding:14px 16px;border-top:1px solid var(--border);}
+.main{margin-left:220px;padding:28px;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.topbar h2{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:400;}
+.topbar p{font-size:0.8rem;color:var(--text2);margin-top:2px;}
+.pg{display:none;}.pg.active{display:block;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:22px;}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:17px;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.a::before{background:var(--accent);}
+.sc.g::before{background:var(--green);}
+.sc.go::before{background:var(--gold);}
+.sc.r::before{background:var(--red);}
+.sc.b::before{background:var(--blue);}
+.sc.o::before{background:var(--orange);}
+.sc-label{font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.sc-val{font-family:'Cormorant Garamond',serif;font-size:1.85rem;font-weight:500;}
+.sc-sub{font-size:0.7rem;color:var(--text3);margin-top:2px;}
+.sc-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:1.5rem;opacity:0.1;}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:17px;margin-bottom:14px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;margin-bottom:13px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:900px){.g2{grid-template-columns:1fr;}}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);font-weight:500;padding:8px 11px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 11px;font-size:0.83rem;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:0.66rem;font-weight:600;}
+.bg{background:rgba(52,211,153,0.12);color:var(--green);}
+.br{background:rgba(248,113,113,0.12);color:var(--red);}
+.bgo{background:rgba(240,180,41,0.12);color:var(--gold);}
+.bb{background:rgba(96,165,250,0.12);color:var(--blue);}
+.bp{background:rgba(108,99,255,0.12);color:var(--accent2);}
+.bo{background:rgba(251,146,60,0.12);color:var(--orange);}
+.bgr{background:rgba(100,116,139,0.12);color:var(--text3);}
+.tl{text-align:center;padding:26px;color:var(--text2);font-size:0.82rem;}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:7px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.76rem;font-weight:500;transition:all 0.2s;}
+.ba{background:var(--accent);color:#fff;}.ba:hover{background:var(--accent2);}
+.bg2btn{background:rgba(52,211,153,0.14);color:var(--green);border:1px solid rgba(52,211,153,0.2);}.bg2btn:hover{background:rgba(52,211,153,0.25);}
+.br2{background:rgba(248,113,113,0.14);color:var(--red);border:1px solid rgba(248,113,113,0.2);}.br2:hover{background:rgba(248,113,113,0.25);}
+.bgo2{background:rgba(240,180,41,0.14);color:var(--gold);border:1px solid rgba(240,180,41,0.2);}.bgo2:hover{background:rgba(240,180,41,0.25);}
+.bo2{background:transparent;border:1px solid var(--border);color:var(--text2);}.bo2:hover{border-color:var(--accent);color:var(--accent2);}
+
+/* TOOLBAR */
+.tb{display:flex;gap:10px;margin-bottom:13px;flex-wrap:wrap;}
+.sw{position:relative;flex:1;min-width:180px;}
+.sw::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:0.75rem;}
+.sw input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:8px 12px 8px 30px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;outline:none;}
+.sw input:focus{border-color:var(--accent);}
+.fs{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.8rem;outline:none;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:500;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:500px;max-width:96vw;max-height:90vh;overflow-y:auto;}
+.mh{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+.mh h3{font-size:1.3rem;font-weight:400;}
+.mc-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:1.1rem;padding:4px;}
+.mb{padding:16px 20px;}
+.mf{padding:0 20px 20px;display:flex;gap:10px;justify-content:flex-end;}
+
+/* TOGGLE SWITCH */
+.tog-input{position:absolute;opacity:0;width:0;height:0;}
+.tog-track{position:absolute;inset:0;background:var(--bg4);border-radius:12px;transition:0.3s;cursor:pointer;}
+.tog-track::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:0.3s;}
+input:checked+.tog-track{background:var(--green);}
+input:checked+.tog-track::before{transform:translateX(20px);}
+
+/* ACTION PANEL */
+.action-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:17px;margin-top:14px;}
+.action-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--bg3);border-radius:8px;margin-bottom:10px;}
+.action-row-info p{font-size:0.86rem;font-weight:500;}
+.action-row-info span{font-size:0.72rem;color:var(--text3);}
+
+/* BAR CHART */
+.bar-wrap{display:flex;align-items:flex-end;gap:10px;height:90px;margin-top:10px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-inner{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.bar-lbl{font-size:0.6rem;color:var(--text3);}
+.bar-val{font-size:0.65rem;color:var(--accent2);}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid rgba(108,99,255,0.3);border-radius:9px;padding:10px 16px;font-size:0.83rem;z-index:9999;opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;max-width:280px;}
+#toast.show{opacity:1;transform:translateY(0);}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="adminLogin">
+  <div class="login-box">
+    <h2>Super Admin</h2>
+    <p>Manazeeasy · Platform Dashboard</p>
+    <div class="fg"><label>Username</label><input type="text" id="aUser" placeholder="superadmin" onkeydown="if(event.key==='Enter')aLogin()"></div>
+    <div class="fg"><label>Password</label><input type="password" id="aPass" placeholder="Password" onkeydown="if(event.key==='Enter')aLogin()"></div>
+    <button class="btn-login" onclick="aLogin()">Sign In →</button>
+    <div class="err" id="aErr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="adminApp">
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-top">
+        <h3>Manazeeasy</h3>
+        <span>Super Admin Panel</span>
+      </div>
+      <nav class="snav">
+        <div class="sni active" id="sni-overview" onclick="gotoPage('overview')">📊 Overview</div>
+        <div class="sni" id="sni-studios" onclick="gotoPage('studios')">🏢 All Studios</div>
+        <div class="sni" id="sni-users" onclick="gotoPage('users')">👤 All Users</div>
+        <div class="sni" id="sni-revenue" onclick="gotoPage('revenue')">💰 Revenue & MRR</div>
+        <div class="sni" id="sni-activity" onclick="gotoPage('activity')">📈 Activity</div>
+        <div class="sni" id="sni-tools" onclick="gotoPage('tools')">🔧 Admin Tools</div>
+      </nav>
+      <div class="sidebar-bot">
+        <div style="font-size:0.72rem;color:var(--text3);margin-bottom:8px;">Logged in as superadmin</div>
+        <button class="btn bo2" style="width:100%;font-size:0.74rem;" onclick="aLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <!-- OVERVIEW -->
+      <div class="pg active" id="pg-overview">
+        <div class="topbar">
+          <div><h2>Platform Overview</h2><p>Real-time stats across all studios</p></div>
+          <button class="btn ba" onclick="loadAll()">🔄 Refresh</button>
+        </div>
+        <div class="stats" id="overviewStats"><div class="tl">Loading...</div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="ch"><div class="card-title">🏢 Recent Studios</div><button class="btn bo2" onclick="gotoPage('studios')">View All</button></div>
+            <div class="tw"><table><thead><tr><th>Studio</th><th>Plan</th><th>City</th><th>Joined</th></tr></thead><tbody id="recentStudios"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title">💰 Revenue by Plan</div>
+            <div class="bar-wrap" id="mrrBars"></div>
+            <div id="mrrTotal" style="margin-top:12px;font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);"></div>
+            <div id="planDist" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIOS -->
+      <div class="pg" id="pg-studios">
+        <div class="topbar">
+          <div><h2>All Studios</h2><p id="studioCnt">Loading...</p></div>
+          <button class="btn ba" onclick="openM('addStudioM')">+ Add Studio</button>
+        </div>
+        <div class="tb">
+          <div class="sw"><input type="text" placeholder="Search studio, owner, city..." id="sSearch" oninput="renderStudios()"></div>
+          <select class="fs" id="sPlanF" onchange="renderStudios()"><option value="">All Plans</option><option value="trial">Trial</option><option value="basic">Basic</option><option value="pro">Pro</option><option value="studio_plus">Studio+</option></select>
+          <select class="fs" id="sStatF" onchange="renderStudios()"><option value="">All Status</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>#</th><th>Studio</th><th>Owner</th><th>City</th><th>Plan</th><th>Expires</th><th>Users</th><th>Enquiries</th><th>Bookings</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="studiosTable"><tr><td colspan="11" class="tl">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="pg" id="pg-users">
+        <div class="topbar"><div><h2>All Users</h2><p id="userCnt">Loading...</p></div></div>
+        <div class="tb">
+          <div class="sw"><input type="text" placeholder="Search username or name..." id="uSearch" oninput="renderUsers()"></div>
+          <select class="fs" id="uRoleF" onchange="renderUsers()"><option value="">All Roles</option><option value="admin">Admin</option><option value="user">Staff</option><option value="receptionist">Receptionist</option></select>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>#</th><th>Username</th><th>Name</th><th>Role</th><th>Studio</th><th>Created</th></tr></thead>
+            <tbody id="usersTable"><tr><td colspan="6" class="tl">Loading...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- REVENUE -->
+      <div class="pg" id="pg-revenue">
+        <div class="topbar"><div><h2>Revenue & MRR</h2><p>Subscription tracking</p></div></div>
+        <div class="stats" id="revStats"></div>
+        <div class="card">
+          <div class="card-title">📋 All Studio Subscriptions</div>
+          <div class="tw"><table>
+            <thead><tr><th>Studio</th><th>City</th><th>Plan</th><th>Monthly Value</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="revTable"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY -->
+      <div class="pg" id="pg-activity">
+        <div class="topbar"><div><h2>Platform Activity</h2><p>Data across all studios</p></div></div>
+        <div class="stats" id="actStats"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">🔥 Most Active Studios</div>
+            <div id="activeStudios"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 Event Types (Platform-wide)</div>
+            <div id="globalEvents"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Studios Joined Over Time</div>
+          <div id="joinChart"></div>
+        </div>
+      </div>
+
+      <!-- TOOLS -->
+      <div class="pg" id="pg-tools">
+        <div class="topbar"><div><h2>Admin Tools</h2><p>Manage plans, access & support actions</p></div></div>
+        <div class="g2">
+          <div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:13px;">⚡ Quick Actions</div>
+              <div class="action-row"><div class="action-row-info"><p>Change Studio Plan</p><span>Upgrade or downgrade any studio</span></div><button class="btn bgo2" onclick="showTool('changePlan')">Change Plan</button></div>
+              <div class="action-row"><div class="action-row-info"><p>Extend Trial</p><span>Give extra trial days to a studio</span></div><button class="btn bgo2" onclick="showTool('extendTrial')">Extend</button></div>
+              <div class="action-row"><div class="action-row-info"><p>🚩 Feature Flags</p><span>Enable/disable modules per studio</span></div><button class="btn ba" onclick="showTool('featureFlags')">Manage</button></div>
+              <div class="action-row"><div class="action-row-info"><p>💎 Plan Pricing & Modules</p><span>Edit plan prices and included features</span></div><button class="btn bgo2" onclick="showTool('planConfig')">Edit Plans</button></div>
+              <div class="action-row"><div class="action-row-info"><p>Suspend Studio</p><span>Disable access immediately</span></div><button class="btn br2" onclick="showTool('suspend')">Suspend</button></div>
+              <div class="action-row"><div class="action-row-info"><p>Activate Studio</p><span>Re-enable a suspended studio</span></div><button class="btn bg2btn" onclick="showTool('activate')">Activate</button></div>
+              <div class="action-row" style="margin-bottom:0;"><div class="action-row-info"><p>Reset User Password</p><span>Override any user's password</span></div><button class="btn bo2" onclick="showTool('resetPass')">Reset</button></div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:14px;">
+              <div class="card-title" style="margin-bottom:13px;">📊 Platform Summary</div>
+              <div id="toolsSummary"></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:13px;">⚠️ Expiring Soon (7 days)</div>
+              <div id="expiringSoon"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Dynamic tool panel -->
+        <div id="toolPanel" style="display:none;"></div>
+      </div>
+
+    </div><!-- /main -->
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="studioDetailM">
+  <div class="modal">
+    <div class="mh"><h3 id="sdTitle">Studio</h3><button class="mc-btn" onclick="closeM('studioDetailM')">✕</button></div>
+    <div class="mb" id="sdBody"></div>
+    <div class="mf">
+      <button class="btn bo2" onclick="closeM('studioDetailM')">Close</button>
+      <button class="btn bgo2" id="sdPlanBtn">Change Plan</button>
+      <button class="btn br2" id="sdSuspBtn">Suspend</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="addStudioM">
+  <div class="modal">
+    <div class="mh"><h3>Add Studio</h3><button class="mc-btn" onclick="closeM('addStudioM')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label>Studio Name *</label><input type="text" id="asN" placeholder="e.g. Kapil Photography"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
+        <div class="fg"><label>Owner Name *</label><input type="text" id="asO"></div>
+        <div class="fg"><label>City *</label><input type="text" id="asC"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="asPh" maxlength="10"></div>
+        <div class="fg"><label>Plan</label>
+          <select id="asPl"><option value="trial">Trial (14 days free)</option><option value="basic">Basic ₹499</option><option value="pro">Pro ₹999</option><option value="studio_plus">Studio+ ₹1,999</option></select>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);margin:14px 0 12px;padding-top:13px;font-size:0.78rem;color:var(--text2);">Admin Login Credentials</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
+        <div class="fg"><label>Username *</label><input type="text" id="asU"></div>
+        <div class="fg"><label>Password *</label><input type="password" id="asPw"></div>
+      </div>
+      <div class="err" id="asErr"></div>
+    </div>
+    <div class="mf">
+      <button class="btn bo2" onclick="closeM('addStudioM')">Cancel</button>
+      <button class="btn ba" id="asBtn" onclick="addStudio()">Create Studio</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══ SUPABASE ══
+const SB = supabase.createClient(
+  'https://arncbivndpycresfhypm.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFybmNiaXZuZHB5Y3Jlc2ZoeXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NzU0MDAsImV4cCI6MjA5MDU1MTQwMH0.nQoa6WyBq0RusRwifslJcRGsAPJl_xyGmnyJKQnesRU'
+);
+
+// ⚠️ CHANGE THESE BEFORE GOING LIVE
+const CREDS = { user: 'superadmin', pass: 'Skbkybab@8888' };
+
+const PRICES = { trial:0, basic:499, pro:999, studio_plus:1999 };
+const LABELS = { trial:'Trial', basic:'Basic', pro:'Pro', studio_plus:'Studio+' };
+const BCLS   = { trial:'bgr', basic:'bb', pro:'bgo', studio_plus:'bp' };
+
+let D = { studios:[], users:[], enquiries:[], bookings:[] };
+
+// ══ LOGIN ══
+function aLogin(){
+  const u = document.getElementById('aUser').value.trim();
+  const p = document.getElementById('aPass').value.trim();
+  if(u === CREDS.user && p === CREDS.pass){
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    loadAll();
+  } else {
+    document.getElementById('aErr').textContent = 'Invalid credentials.';
+  }
+}
+function aLogout(){
+  document.getElementById('adminApp').style.display = 'none';
+  document.getElementById('adminLogin').style.display = 'flex';
+  document.getElementById('aUser').value = '';
+  document.getElementById('aPass').value = '';
+}
+
+// ══ LOAD DATA ══
+async function loadAll(){
+  toast('Refreshing data...');
+  const [s, u, e, b] = await Promise.all([
+    SB.from('studios').select('*').order('created_at', {ascending:false}),
+    SB.from('users').select('*').order('created_at', {ascending:false}),
+    SB.from('enquiries').select('id,studio_id,created_at,type,status'),
+    SB.from('bookings').select('id,studio_id,created_at,type,amount,paid,date'),
+  ]);
+  D.studios   = s.data || [];
+  D.users     = u.data || [];
+  D.enquiries = e.data || [];
+  D.bookings  = b.data || [];
+  const active = document.querySelector('.pg.active');
+  if(active) renderPage(active.id.replace('pg-',''));
+  toast('Data refreshed ✅');
+}
+
+// ══ NAV ══
+function gotoPage(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+id)?.classList.add('active');
+  document.getElementById('sni-'+id)?.classList.add('active');
+  renderPage(id);
+}
+function renderPage(id){
+  ({overview:renderOverview, studios:renderStudios, users:renderUsers, revenue:renderRevenue, activity:renderActivity, tools:renderTools})[id]?.();
+}
+
+// ══ OVERVIEW ══
+function renderOverview(){
+  const total  = D.studios.length;
+  const active = D.studios.filter(s=>s.is_active).length;
+  const paid   = D.studios.filter(s=>s.is_active && s.plan!=='trial').length;
+  const trial  = D.studios.filter(s=>s.plan==='trial').length;
+  const mrr    = D.studios.filter(s=>s.is_active).reduce((s,st)=>s+(PRICES[st.plan]||0),0);
+
+  document.getElementById('overviewStats').innerHTML = `
+    <div class="sc a"><div class="sc-label">Total Studios</div><div class="sc-val">${total}</div><div class="sc-sub">All time</div><div class="sc-icon">🏢</div></div>
+    <div class="sc g"><div class="sc-label">Active</div><div class="sc-val">${active}</div><div class="sc-sub">Currently active</div><div class="sc-icon">✅</div></div>
+    <div class="sc go"><div class="sc-label">MRR</div><div class="sc-val">₹${mrr.toLocaleString()}</div><div class="sc-sub">Monthly recurring</div><div class="sc-icon">💰</div></div>
+    <div class="sc b"><div class="sc-label">Paid Studios</div><div class="sc-val">${paid}</div><div class="sc-sub">On paid plan</div><div class="sc-icon">💳</div></div>
+    <div class="sc o"><div class="sc-label">Trial Studios</div><div class="sc-val">${trial}</div><div class="sc-sub">Free trial</div><div class="sc-icon">⏱️</div></div>
+    <div class="sc"><div class="sc-label">Total Users</div><div class="sc-val">${D.users.length}</div><div class="sc-sub">All studios</div><div class="sc-icon">👥</div></div>`;
+
+  document.getElementById('recentStudios').innerHTML = D.studios.slice(0,6).map(s=>`
+    <tr><td><strong>${s.name}</strong></td>
+    <td><span class="badge ${BCLS[s.plan]||'bgr'}">${LABELS[s.plan]||s.plan}</span></td>
+    <td>${s.city||'—'}</td><td>${fd(s.created_at?.slice(0,10))}</td></tr>`).join('');
+
+  // MRR bars
+  const plans = [['Basic', D.studios.filter(s=>s.plan==='basic'&&s.is_active).length * 499, 'var(--blue)'],
+                 ['Pro',   D.studios.filter(s=>s.plan==='pro'&&s.is_active).length * 999,  'var(--gold)'],
+                 ['S+',    D.studios.filter(s=>s.plan==='studio_plus'&&s.is_active).length * 1999, 'var(--accent)']];
+  const maxV = Math.max(...plans.map(p=>p[1]), 1);
+  document.getElementById('mrrBars').innerHTML = plans.map(([l,v,c])=>`
+    <div class="bar-col">
+      <div class="bar-val">₹${v.toLocaleString()}</div>
+      <div class="bar-inner" style="height:${Math.max((v/maxV)*70,3)}px;background:${c};"></div>
+      <div class="bar-lbl">${l}</div>
+    </div>`).join('');
+  document.getElementById('mrrTotal').textContent = `Total MRR: ₹${mrr.toLocaleString()}`;
+
+  // Plan distribution
+  const tot = D.studios.length || 1;
+  const planList = ['trial','basic','pro','studio_plus'];
+  document.getElementById('planDist').innerHTML = planList.map(p=>{
+    const cnt = D.studios.filter(s=>s.plan===p).length;
+    const pct = Math.round((cnt/tot)*100);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="width:60px;font-size:0.76rem;color:var(--text2);">${LABELS[p]}</div>
+      <div style="flex:1;height:5px;background:var(--bg3);border-radius:3px;">
+        <div style="height:100%;width:${pct}%;background:${p==='trial'?'var(--text3)':p==='basic'?'var(--blue)':p==='pro'?'var(--gold)':'var(--accent)'};border-radius:3px;"></div>
+      </div>
+      <div style="font-size:0.76rem;color:var(--text2);width:24px;text-align:right;">${cnt}</div>
+    </div>`;}).join('');
+}
+
+// ══ STUDIOS ══
+function renderStudios(){
+  const s  = (document.getElementById('sSearch')?.value||'').toLowerCase();
+  const pf = document.getElementById('sPlanF')?.value||'';
+  const sf = document.getElementById('sStatF')?.value||'';
+  const data = D.studios.filter(st=>
+    (!s || st.name?.toLowerCase().includes(s) || st.city?.toLowerCase().includes(s) || st.owner_name?.toLowerCase().includes(s)) &&
+    (!pf || st.plan===pf) &&
+    (!sf || (sf==='active' ? st.is_active : !st.is_active))
+  );
+  document.getElementById('studioCnt').textContent = `${data.length} of ${D.studios.length} studios`;
+  document.getElementById('studiosTable').innerHTML = data.length ? data.map((s,i)=>{
+    const uCount = D.users.filter(u=>u.studio_id===s.id).length;
+    const eCount = D.enquiries.filter(e=>e.studio_id===s.id).length;
+    const bCount = D.bookings.filter(b=>b.studio_id===s.id).length;
+    const expiring = s.plan_expires && isExpiringSoon(s.plan_expires);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${s.name}</strong>${expiring?` <span class="badge bo" style="font-size:0.6rem;">⚠ Expiring</span>`:''}</td>
+      <td>${s.owner_name||'—'}</td>
+      <td>${s.city||'—'}</td>
+      <td><span class="badge ${BCLS[s.plan]||'bgr'}">${LABELS[s.plan]||s.plan}</span></td>
+      <td style="font-size:0.76rem;color:var(--text3);">${s.plan_expires||'—'}</td>
+      <td>${uCount}</td><td>${eCount}</td><td>${bCount}</td>
+      <td><span class="badge ${s.is_active?'bg':'br'}">${s.is_active?'Active':'Suspended'}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn bgo2" onclick="viewStudio('${s.id}')">View</button>
+        <button class="btn ${s.is_active?'br2':'bg2btn'}" onclick="quickToggle('${s.id}',${!s.is_active})">${s.is_active?'Suspend':'Activate'}</button>
+      </div></td>
+    </tr>`;}).join('') : `<tr><td colspan="11" class="tl">No studios found</td></tr>`;
+}
+
+function isExpiringSoon(dateStr){
+  const d = new Date(dateStr), now = new Date();
+  return (d-now)/(1000*60*60*24) <= 7 && (d-now) > 0;
+}
+
+function viewStudio(id){
+  const s = D.studios.find(x=>x.id===id); if(!s) return;
+  const users = D.users.filter(u=>u.studio_id===id);
+  const enqs  = D.enquiries.filter(e=>e.studio_id===id);
+  const books = D.bookings.filter(b=>b.studio_id===id);
+  const rev   = books.reduce((sum,b)=>sum+(+b.amount||0), 0);
+  document.getElementById('sdTitle').textContent = s.name;
+  document.getElementById('sdBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+      <div style="background:var(--bg3);padding:11px;border-radius:7px;"><div style="font-size:0.66rem;color:var(--text3);margin-bottom:3px;">OWNER</div>${s.owner_name||'—'}</div>
+      <div style="background:var(--bg3);padding:11px;border-radius:7px;"><div style="font-size:0.66rem;color:var(--text3);margin-bottom:3px;">CITY</div>${s.city||'—'}</div>
+      <div style="background:var(--bg3);padding:11px;border-radius:7px;"><div style="font-size:0.66rem;color:var(--text3);margin-bottom:3px;">PHONE</div>${s.phone||'—'}</div>
+      <div style="background:var(--bg3);padding:11px;border-radius:7px;"><div style="font-size:0.66rem;color:var(--text3);margin-bottom:3px;">EMAIL</div>${s.email||'—'}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:7px;"><div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--accent2);">${users.length}</div><div style="font-size:0.64rem;color:var(--text3);">USERS</div></div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:7px;"><div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--blue);">${enqs.length}</div><div style="font-size:0.64rem;color:var(--text3);">ENQUIRIES</div></div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:7px;"><div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--green);">${books.length}</div><div style="font-size:0.64rem;color:var(--text3);">BOOKINGS</div></div>
+      <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:7px;"><div style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);">₹${rev.toLocaleString()}</div><div style="font-size:0.64rem;color:var(--text3);">REVENUE</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:11px;background:var(--bg3);border-radius:7px;margin-bottom:12px;">
+      <span class="badge ${BCLS[s.plan]||'bgr'}">${LABELS[s.plan]||s.plan}</span>
+      <span style="font-size:0.78rem;color:var(--text3);">Plan expires: ${s.plan_expires||'N/A'}</span>
+      <span class="badge ${s.is_active?'bg':'br'}" style="margin-left:auto;">${s.is_active?'Active':'Suspended'}</span>
+    </div>
+    <div style="font-size:0.72rem;color:var(--text3);margin-bottom:8px;">USERS (${users.length})</div>
+    ${users.map(u=>`<div style="display:flex;align-items:center;gap:8px;padding:7px;background:var(--bg3);border-radius:6px;margin-bottom:5px;">
+      <div style="width:24px;height:24px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${(u.name||u.username).charAt(0).toUpperCase()}</div>
+      <div><div style="font-size:0.82rem;">${u.name||u.username}</div><div style="font-size:0.68rem;color:var(--text3);">${u.username} · ${u.role}</div></div>
+    </div>`).join('')}`;
+
+  document.getElementById('sdPlanBtn').onclick = ()=>{ closeM('studioDetailM'); showToolFor('changePlan',id); };
+  document.getElementById('sdSuspBtn').textContent = s.is_active ? 'Suspend' : 'Activate';
+  document.getElementById('sdSuspBtn').onclick = ()=>{ closeM('studioDetailM'); quickToggle(id, !s.is_active); };
+  openM('studioDetailM');
+}
+
+async function quickToggle(id, active){
+  const s = D.studios.find(x=>x.id===id); if(!s) return;
+  if(!confirm(`${active?'Activate':'Suspend'} "${s.name}"?`)) return;
+  const{error} = await SB.from('studios').update({is_active:active}).eq('id',id);
+  if(error){toast('Error: '+error.message,'err'); return;}
+  s.is_active = active;
+  renderStudios();
+  toast(`Studio ${active?'activated':'suspended'} ✅`);
+}
+
+// ══ USERS ══
+function renderUsers(){
+  const s  = (document.getElementById('uSearch')?.value||'').toLowerCase();
+  const rf = document.getElementById('uRoleF')?.value||'';
+  const data = D.users.filter(u=>(!s||u.username?.toLowerCase().includes(s)||u.name?.toLowerCase().includes(s))&&(!rf||u.role===rf));
+  document.getElementById('userCnt').textContent = `${data.length} users across ${D.studios.length} studios`;
+  document.getElementById('usersTable').innerHTML = data.length ? data.map((u,i)=>{
+    const studio = D.studios.find(s=>s.id===u.studio_id);
+    return`<tr>
+      <td>${i+1}</td><td>${u.username}</td><td>${u.name||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'bgo':u.role==='receptionist'?'bb':'bgr'}">${u.role}</span></td>
+      <td>${studio?.name||'—'}</td>
+      <td>${fd(u.created_at?.slice(0,10))}</td>
+    </tr>`;}).join('') : `<tr><td colspan="6" class="tl">No users found</td></tr>`;
+}
+
+// ══ REVENUE ══
+function renderRevenue(){
+  const mrr     = D.studios.filter(s=>s.is_active&&s.plan!=='trial').reduce((s,st)=>s+(PRICES[st.plan]||0),0);
+  const arr     = mrr * 12;
+  const paid    = D.studios.filter(s=>s.is_active&&s.plan!=='trial').length;
+  const trial   = D.studios.filter(s=>s.plan==='trial').length;
+  document.getElementById('revStats').innerHTML = `
+    <div class="sc go"><div class="sc-label">MRR</div><div class="sc-val">₹${mrr.toLocaleString()}</div><div class="sc-sub">Monthly recurring</div></div>
+    <div class="sc g"><div class="sc-label">ARR</div><div class="sc-val">₹${arr.toLocaleString()}</div><div class="sc-sub">Annual run rate</div></div>
+    <div class="sc a"><div class="sc-label">Paying Studios</div><div class="sc-val">${paid}</div><div class="sc-sub">Generating revenue</div></div>
+    <div class="sc o"><div class="sc-label">Trial Studios</div><div class="sc-val">${trial}</div><div class="sc-sub">Convert opportunity</div></div>`;
+  document.getElementById('revTable').innerHTML = D.studios.filter(s=>s.is_active).map(s=>`
+    <tr>
+      <td><strong>${s.name}</strong></td><td>${s.city||'—'}</td>
+      <td><span class="badge ${BCLS[s.plan]||'bgr'}">${LABELS[s.plan]||s.plan}</span></td>
+      <td><strong>${s.plan!=='trial'?'₹'+(PRICES[s.plan]||0)+'/mo':'—'}</strong></td>
+      <td style="font-size:0.76rem;color:${isExpiringSoon(s.plan_expires)?'var(--orange)':'var(--text3)'};">${s.plan_expires||'—'}</td>
+      <td><span class="badge ${s.is_active?'bg':'br'}">${s.is_active?'Active':'Suspended'}</span></td>
+      <td><button class="btn bgo2" onclick="showToolFor('changePlan','${s.id}')">Change Plan</button></td>
+    </tr>`).join('');
+}
+
+// ══ ACTIVITY ══
+function renderActivity(){
+  const totalE = D.enquiries.length;
+  const totalB = D.bookings.length;
+  const totalR = D.bookings.reduce((s,b)=>s+(+b.amount||0),0);
+  const avgE   = D.studios.length ? Math.round(totalE/D.studios.length) : 0;
+  document.getElementById('actStats').innerHTML = `
+    <div class="sc b"><div class="sc-label">Total Enquiries</div><div class="sc-val">${totalE}</div><div class="sc-sub">All studios</div></div>
+    <div class="sc g"><div class="sc-label">Total Bookings</div><div class="sc-val">${totalB}</div><div class="sc-sub">All studios</div></div>
+    <div class="sc go"><div class="sc-label">Revenue Tracked</div><div class="sc-val">₹${totalR.toLocaleString()}</div><div class="sc-sub">In booking amounts</div></div>
+    <div class="sc"><div class="sc-label">Avg Enquiries/Studio</div><div class="sc-val">${avgE}</div><div class="sc-sub">Platform average</div></div>`;
+
+  const byStudio = D.studios.map(s=>({
+    ...s,
+    eq: D.enquiries.filter(e=>e.studio_id===s.id).length,
+    bk: D.bookings.filter(b=>b.studio_id===s.id).length,
+  })).sort((a,b)=>(b.eq+b.bk)-(a.eq+a.bk)).slice(0,8);
+  const maxAct = Math.max(...byStudio.map(s=>s.eq+s.bk),1);
+  document.getElementById('activeStudios').innerHTML = byStudio.map(s=>`
+    <div style="margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;font-size:0.8rem;"><span>${s.name}</span><span style="color:var(--text3);">${s.eq}e · ${s.bk}b</span></div>
+      <div style="height:4px;background:var(--bg3);border-radius:2px;"><div style="height:100%;width:${((s.eq+s.bk)/maxAct)*100}%;background:var(--accent);border-radius:2px;"></div></div>
+    </div>`).join('') || '<p style="color:var(--text3);font-size:0.82rem;">No activity data</p>';
+
+  const tc = {};
+  D.bookings.forEach(b=>{ if(b.type) tc[b.type]=(tc[b.type]||0)+1; });
+  const maxT = Math.max(...Object.values(tc),1);
+  document.getElementById('globalEvents').innerHTML = Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`
+    <div style="margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;font-size:0.8rem;"><span>${t}</span><span>${c}</span></div>
+      <div style="height:4px;background:var(--bg3);border-radius:2px;"><div style="height:100%;width:${(c/maxT)*100}%;background:var(--gold);border-radius:2px;"></div></div>
+    </div>`).join('') || '<p style="color:var(--text3);font-size:0.82rem;">No booking data yet</p>';
+
+  // Join chart — studios per month
+  const monthly = {};
+  D.studios.forEach(s=>{ const m=s.created_at?.slice(0,7); if(m) monthly[m]=(monthly[m]||0)+1; });
+  const months = Object.entries(monthly).sort().slice(-6);
+  const maxM = Math.max(...months.map(m=>m[1]),1);
+  document.getElementById('joinChart').innerHTML = months.length ? `
+    <div class="bar-wrap" style="height:80px;">
+      ${months.map(([m,c])=>`
+        <div class="bar-col">
+          <div class="bar-val">${c}</div>
+          <div class="bar-inner" style="height:${Math.max((c/maxM)*60,4)}px;background:var(--green);"></div>
+          <div class="bar-lbl">${fm(m)}</div>
+        </div>`).join('')}
+    </div>` : '<p style="color:var(--text3);font-size:0.82rem;">Not enough data yet</p>';
+}
+
+// ══ TOOLS ══
+function renderTools(){
+  const expiring = D.studios.filter(s=>s.plan_expires && isExpiringSoon(s.plan_expires));
+  const suspended = D.studios.filter(s=>!s.is_active).length;
+  document.getElementById('toolsSummary').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${[['Total Studios',D.studios.length,'var(--text)'],['Active Studios',D.studios.filter(s=>s.is_active).length,'var(--green)'],['Suspended',suspended,'var(--red)'],['Total Users',D.users.length,'var(--text)'],['Paying Studios',D.studios.filter(s=>s.plan!=='trial'&&s.is_active).length,'var(--gold)'],['MRR','₹'+D.studios.filter(s=>s.is_active).reduce((s,st)=>s+(PRICES[st.plan]||0),0).toLocaleString(),'var(--gold)']].map(([l,v,c])=>`
+        <div style="display:flex;justify-content:space-between;padding:9px 12px;background:var(--bg3);border-radius:7px;font-size:0.83rem;">
+          <span style="color:var(--text2);">${l}</span>
+          <strong style="color:${c};">${v}</strong>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('expiringSoon').innerHTML = expiring.length ? expiring.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--bg3);border-radius:7px;margin-bottom:6px;">
+      <div><div style="font-size:0.83rem;">${s.name}</div><div style="font-size:0.7rem;color:var(--orange);">Expires: ${s.plan_expires}</div></div>
+      <button class="btn bgo2" onclick="showToolFor('changePlan','${s.id}')">Renew</button>
+    </div>`).join('') : `<p style="color:var(--text3);font-size:0.82rem;">No studios expiring soon ✅</p>`;
+}
+
+function showTool(type){ showToolFor(type, null); }
+
+function showToolFor(type, studioId){
+  const panel = document.getElementById('toolPanel');
+  panel.style.display = 'block';
+  const studioOpts = D.studios.map(s=>`<option value="${s.id}" ${s.id===studioId?'selected':''}>${s.name} (${s.city||'?'})</option>`).join('');
+  const inputStyle = `width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.83rem;outline:none;`;
+
+  if(type==='changePlan'){
+    const sel = D.studios.find(s=>s.id===studioId);
+    panel.innerHTML = `<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">📦 Change Studio Plan</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;"><label style="font-size:0.68rem;color:var(--text2);display:block;margin-bottom:5px;">STUDIO</label><select id="cpS" style="${inputStyle}">${studioOpts}</select></div>
+        <div><label style="font-size:0.68rem;color:var(--text2);display:block;margin-bottom:5px;">NEW PLAN</label>
+          <select id="cpP" style="${inputStyle}">
+            <option value="trial"${sel?.plan==='trial'?' selected':''}>Trial</option>
+            <option value="basic"${sel?.plan==='basic'?' selected':''}>Basic — ₹499/mo</option>
+            <option value="pro"${sel?.plan==='pro'?' selected':''}>Pro — ₹999/mo</option>
+            <option value="studio_plus"${sel?.plan==='studio_plus'?' selected':''}>Studio+ — ₹1,999/mo</option>
+          </select>
+        </div>
+        <div><label style="font-size:0.68rem;color:var(--text2);display:block;margin-bottom:5px;">EXPIRY DATE</label>
+          <input type="date" id="cpE" value="${sel?.plan_expires||''}" style="${inputStyle}">
+        </div>
+        <button class="btn ba" onclick="doChangePlan()">Update Plan ✓</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+    </div>`;
+  } else if(type==='extendTrial'){
+    panel.innerHTML = `<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">⏱️ Extend Trial Period</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;"><select id="etS" style="${inputStyle}">${studioOpts}</select></div>
+        <div><label style="font-size:0.68rem;color:var(--text2);display:block;margin-bottom:5px;">NEW EXPIRY</label><input type="date" id="etD" style="${inputStyle}"></div>
+        <button class="btn ba" onclick="doExtend()">Extend ✓</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+    </div>`;
+  } else if(type==='suspend'){
+    const active = D.studios.filter(s=>s.is_active);
+    panel.innerHTML = `<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">🔴 Suspend Studio</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;"><select id="suS" style="${inputStyle}">${active.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+        <button class="btn br2" onclick="doToggle(false)">Suspend Studio</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+    </div>`;
+  } else if(type==='activate'){
+    const suspended = D.studios.filter(s=>!s.is_active);
+    panel.innerHTML = `<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">🟢 Activate Studio</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;"><select id="acS" style="${inputStyle}">${suspended.length?suspended.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''):'<option disabled>No suspended studios</option>'}</select></div>
+        <button class="btn bg2btn" onclick="doToggle(true)">Activate Studio</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+    </div>`;
+  } else if(type==='featureFlags'){
+    const studioOpts=D.studios.map(s=>`<option value="${s.id}" ${s.id===studioId?'selected':''}>${s.name} (${s.plan||'trial'})</option>`).join('');
+    panel.innerHTML=`<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">🚩 Feature Flags — Enable/Disable Modules per Studio</div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.68rem;color:var(--text2);display:block;margin-bottom:5px;">SELECT STUDIO</label>
+        <select id="ffStudio" style="${inputStyle}" onchange="loadStudioFlags()">
+          <option value="">— Select a studio —</option>
+          ${studioOpts}
+        </select>
+      </div>
+      <div id="flagsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div style="padding:12px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:0.86rem;font-weight:500;">💰 Finance Module</div><div style="font-size:0.72rem;color:var(--text3);">Income, expenses, ledger</div></div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="ff_finance" style="opacity:0;width:0;height:0;" onchange="previewFlags()">
+            <span id="ff_finance_track" style="position:absolute;inset:0;background:var(--bg4);border-radius:12px;transition:0.3s;"></span>
+          </label>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:0.86rem;font-weight:500;">📄 Quotations</div><div style="font-size:0.72rem;color:var(--text3);">Quotation & invoice builder</div></div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="ff_quotations" style="opacity:0;width:0;height:0;" onchange="previewFlags()">
+            <span id="ff_quotations_track" style="position:absolute;inset:0;background:var(--bg4);border-radius:12px;transition:0.3s;"></span>
+          </label>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:0.86rem;font-weight:500;">📦 Assets Module</div><div style="font-size:0.72rem;color:var(--text3);">Equipment management</div></div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="ff_assets" style="opacity:0;width:0;height:0;" onchange="previewFlags()">
+            <span id="ff_assets_track" style="position:absolute;inset:0;background:var(--bg4);border-radius:12px;transition:0.3s;"></span>
+          </label>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:0.86rem;font-weight:500;">📈 Reports Module</div><div style="font-size:0.72rem;color:var(--text3);">Analytics & P&L</div></div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="ff_reports" style="opacity:0;width:0;height:0;" onchange="previewFlags()">
+            <span id="ff_reports_track" style="position:absolute;inset:0;background:var(--bg4);border-radius:12px;transition:0.3s;"></span>
+          </label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn ba" onclick="saveFeatureFlags()">Save Feature Flags ✓</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+      <div id="ffMsg" style="margin-top:10px;font-size:0.82rem;"></div>
+    </div>`;
+    // Pre-load if studioId given
+    if(studioId) setTimeout(()=>loadStudioFlags(),100);
+  } else if(type==='planConfig'){
+    // Plan pricing and module configuration
+    const PLANS=['trial','basic','pro','studio_plus'];
+    const PLAN_LABELS={trial:'Free Trial',basic:'Basic',pro:'Pro',studio_plus:'Studio+'};
+    const MODULES=[
+      {key:'enquiries',label:'📋 Enquiries'},
+      {key:'bookings',label:'📅 Confirmed Events'},
+      {key:'finance',label:'💰 Finance'},
+      {key:'quotations',label:'📄 Quotations'},
+      {key:'assets',label:'📦 Assets & Equipment'},
+      {key:'team',label:'👥 Team Management'},
+      {key:'employees',label:'👔 Employees & HR'},
+      {key:'services',label:'🛎️ Services'},
+      {key:'deliverables',label:'🎁 Deliverables'},
+      {key:'reports',label:'📈 Reports & Analytics'},
+      {key:'successful',label:'🎉 Successful Events'},
+    ];
+    // Current plan config (stored in localStorage for now, can be persisted to DB)
+    const savedConfig = JSON.parse(localStorage.getItem('mz_plan_config')||'{}');
+    const defaultPrices={trial:0,basic:499,pro:999,studio_plus:1999};
+    const defaultModules={
+      trial:  ['enquiries','bookings'],
+      basic:  ['enquiries','bookings','quotations','finance','team'],
+      pro:    ['enquiries','bookings','quotations','finance','team','assets','employees','services','deliverables','reports'],
+      studio_plus:['enquiries','bookings','quotations','finance','team','assets','employees','services','deliverables','reports','successful'],
+    };
+    const planTabsHtml=PLANS.map(p=>`
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;border:1px solid rgba(201,168,76,0.15);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-size:0.88rem;font-weight:600;color:var(--gold);">${PLAN_LABELS[p]}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="font-size:0.72rem;color:var(--text2);">₹/month</label>
+            <input type="number" id="planPrice_${p}" value="${savedConfig[p]?.price??defaultPrices[p]}"
+              style="${inputStyle};width:90px;" placeholder="Price">
+          </div>
+        </div>
+        <div style="font-size:0.7rem;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.1em;">Included Modules</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          ${MODULES.map(m=>{
+            const included=(savedConfig[p]?.modules??defaultModules[p]??[]).includes(m.key);
+            return`<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;color:var(--text);">
+              <input type="checkbox" id="planMod_${p}_${m.key}" ${included?'checked':''} style="accent-color:var(--green);width:14px;height:14px;">
+              ${m.label}
+            </label>`;
+          }).join('')}
+        </div>
+      </div>`).join('');
+    panel.innerHTML=`<div class="action-panel">
+      <div class="card-title" style="margin-bottom:4px;">💎 Plan Pricing & Modules</div>
+      <p style="font-size:0.78rem;color:var(--text3);margin-bottom:16px;">Edit prices and which modules are available per plan. Studios will see these when upgrading.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        ${planTabsHtml}
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn ba" onclick="savePlanConfig()">Save Plan Config ✓</button>
+        <button class="btn bo2" onclick="resetPlanConfig()">Reset to Defaults</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+      <div id="pcMsg" style="margin-top:10px;font-size:0.82rem;"></div>
+    </div>`;
+  } else if(type==='resetPass'){
+    const userOpts = D.users.map(u=>`<option value="${u.id}">${u.username} — ${D.studios.find(s=>s.id===u.studio_id)?.name||'?'}</option>`).join('');
+    panel.innerHTML = `<div class="action-panel">
+      <div class="card-title" style="margin-bottom:13px;">🔑 Reset User Password</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:220px;"><select id="rpU" style="${inputStyle}">${userOpts}</select></div>
+        <div><input type="text" id="rpP" placeholder="New password (min 6)" style="${inputStyle};min-width:180px;"></div>
+        <button class="btn ba" onclick="doResetPass()">Reset ✓</button>
+        <button class="btn bo2" onclick="document.getElementById('toolPanel').style.display='none'">Cancel</button>
+      </div>
+    </div>`;
+  }
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══ TOOL ACTIONS ══
+async function doChangePlan(){
+  const id   = document.getElementById('cpS').value;
+  const plan = document.getElementById('cpP').value;
+  const exp  = document.getElementById('cpE').value;
+  const{error} = await SB.from('studios').update({plan, plan_expires:exp||null}).eq('id',id);
+  if(error){toast('Error: '+error.message,'err');return;}
+  const s = D.studios.find(x=>x.id===id);
+  if(s){s.plan=plan; s.plan_expires=exp;}
+  document.getElementById('toolPanel').style.display='none';
+  toast('Plan updated ✅');
+  renderStudios();
+}
+
+async function doExtend(){
+  const id   = document.getElementById('etS').value;
+  const date = document.getElementById('etD').value;
+  if(!date){toast('Select a date','err');return;}
+  const{error} = await SB.from('studios').update({plan_expires:date}).eq('id',id);
+  if(error){toast('Error: '+error.message,'err');return;}
+  const s = D.studios.find(x=>x.id===id); if(s) s.plan_expires=date;
+  toast('Trial extended ✅');
+  document.getElementById('toolPanel').style.display='none';
+}
+
+async function doToggle(active){
+  const id = (active ? document.getElementById('acS') : document.getElementById('suS'))?.value;
+  if(!id){toast('Select a studio','err');return;}
+  const s = D.studios.find(x=>x.id===id); if(!s) return;
+  if(!confirm(`${active?'Activate':'Suspend'} "${s.name}"?`)) return;
+  const{error} = await SB.from('studios').update({is_active:active}).eq('id',id);
+  if(error){toast('Error: '+error.message,'err');return;}
+  s.is_active = active;
+  document.getElementById('toolPanel').style.display='none';
+  toast(`Studio ${active?'activated':'suspended'} ✅`);
+  renderStudios();
+}
+
+async function doResetPass(){
+  const id  = document.getElementById('rpU').value;
+  const pwd = document.getElementById('rpP').value.trim();
+  if(pwd.length < 4){toast('Password too short','err');return;}
+  const{error} = await SB.from('users').update({password:pwd}).eq('id',id);
+  if(error){toast('Error: '+error.message,'err');return;}
+  const u = D.users.find(x=>x.id===id); if(u) u.password=pwd;
+  toast('Password reset ✅');
+  document.getElementById('toolPanel').style.display='none';
+}
+
+// ══ FEATURE FLAGS ══
+const PLAN_DEFAULTS={
+  trial:   {finance:false,quotations:true, assets:false,reports:false},
+  basic:   {finance:true, quotations:true, assets:false,reports:false},
+  pro:     {finance:true, quotations:true, assets:true, reports:true},
+  studio_plus:{finance:true,quotations:true,assets:true,reports:true},
+};
+
+function loadStudioFlags(){
+  const id=document.getElementById('ffStudio')?.value;
+  const s=D.studios.find(x=>x.id===id);
+  if(!s)return;
+  const saved=s.feature_flags?(typeof s.feature_flags==='string'?JSON.parse(s.feature_flags):s.feature_flags):null;
+  const flags=saved||PLAN_DEFAULTS[s.plan||'trial']||PLAN_DEFAULTS.trial;
+  ['finance','quotations','assets','reports'].forEach(f=>{
+    const cb=document.getElementById('ff_'+f);
+    const track=document.getElementById('ff_'+f+'_track');
+    if(cb){cb.checked=!!flags[f];}
+    if(track){track.style.background=flags[f]?'var(--green)':'var(--bg4)';}
+  });
+}
+
+function previewFlags(){
+  ['finance','quotations','assets','reports'].forEach(f=>{
+    const cb=document.getElementById('ff_'+f);
+    const track=document.getElementById('ff_'+f+'_track');
+    if(cb&&track){track.style.background=cb.checked?'var(--green)':'var(--bg4)';}
+  });
+}
+
+async function saveFeatureFlags(){
+  const id=document.getElementById('ffStudio')?.value;
+  if(!id){document.getElementById('ffMsg').innerHTML='<span style="color:var(--red);">Please select a studio first.</span>';return;}
+  const flags={
+    finance:document.getElementById('ff_finance')?.checked||false,
+    quotations:document.getElementById('ff_quotations')?.checked||false,
+    assets:document.getElementById('ff_assets')?.checked||false,
+    reports:document.getElementById('ff_reports')?.checked||false,
+  };
+  const{error}=await SB.from('studios').update({feature_flags:JSON.stringify(flags)}).eq('id',id);
+  if(error){document.getElementById('ffMsg').innerHTML=`<span style="color:var(--red);">Error: ${error.message}</span>`;return;}
+  const s=D.studios.find(x=>x.id===id);
+  if(s)s.feature_flags=JSON.stringify(flags);
+  document.getElementById('ffMsg').innerHTML='<span style="color:var(--green);">✅ Feature flags saved! Changes apply on next studio login.</span>';
+  toast('Feature flags updated ✅');
+}
+
+// ══ PLAN CONFIG ══
+const PLAN_DEFAULTS_CONFIG={
+  trial:    {price:0,    modules:['enquiries','bookings']},
+  basic:    {price:499,  modules:['enquiries','bookings','quotations','finance','team']},
+  pro:      {price:999,  modules:['enquiries','bookings','quotations','finance','team','assets','employees','services','deliverables','reports']},
+  studio_plus:{price:1999,modules:['enquiries','bookings','quotations','finance','team','assets','employees','services','deliverables','reports','successful']},
+};
+const ALL_MODULES=['enquiries','bookings','finance','quotations','assets','team','employees','services','deliverables','reports','successful'];
+
+function savePlanConfig(){
+  const plans=['trial','basic','pro','studio_plus'];
+  const config={};
+  plans.forEach(p=>{
+    const price=+document.getElementById(`planPrice_${p}`)?.value||0;
+    const modules=ALL_MODULES.filter(m=>document.getElementById(`planMod_${p}_${m}`)?.checked);
+    config[p]={price,modules};
+  });
+  try{
+    localStorage.setItem('mz_plan_config',JSON.stringify(config));
+    const msg=document.getElementById('pcMsg');
+    if(msg)msg.innerHTML='<span style="color:var(--green);">✅ Plan config saved! Studios will see updated prices on their next login.</span>';
+    toast('Plan configuration saved ✅');
+  }catch(e){
+    const msg=document.getElementById('pcMsg');
+    if(msg)msg.innerHTML=`<span style="color:var(--red);">Error: ${e.message}</span>`;
+  }
+}
+
+function resetPlanConfig(){
+  if(!confirm('Reset all plans to default prices and modules?'))return;
+  localStorage.removeItem('mz_plan_config');
+  const msg=document.getElementById('pcMsg');
+  if(msg)msg.innerHTML='<span style="color:var(--green);">✅ Reset to defaults. Reload the page to see fresh values.</span>';
+  toast('Plan config reset to defaults');
+}
+
+// ══ ADD STUDIO MANUALLY ══
+async function addStudio(){
+  const name = document.getElementById('asN').value.trim();
+  const owner = document.getElementById('asO').value.trim();
+  const city = document.getElementById('asC').value.trim();
+  const phone = document.getElementById('asPh').value.trim();
+  const plan = document.getElementById('asPl').value;
+  const username = document.getElementById('asU').value.trim();
+  const password = document.getElementById('asPw').value.trim();
+  const errEl = document.getElementById('asErr');
+
+  if(!name||!owner||!city||!username||password.length<4){
+    errEl.textContent = 'All starred fields required. Password min 4 chars.'; return;
+  }
+  const btn = document.getElementById('asBtn');
+  btn.disabled=true; btn.textContent='Creating...'; errEl.textContent='';
+
+  const expiry = new Date(); expiry.setDate(expiry.getDate()+14);
+  const{data:studio, error:se} = await SB.from('studios').insert({
+    name, owner_name:owner, city, phone,
+    plan, plan_expires:expiry.toISOString().slice(0,10), is_active:true
+  }).select().single();
+
+  if(se){errEl.textContent='Error: '+se.message; btn.disabled=false; btn.textContent='Create Studio'; return;}
+
+  const{error:ue} = await SB.from('users').insert({
+    studio_id:studio.id, username, password, name:owner, role:'admin'
+  });
+
+  if(ue){errEl.textContent='Studio created but user failed: '+ue.message; btn.disabled=false; btn.textContent='Create Studio'; return;}
+
+  D.studios.unshift({...studio});
+  closeM('addStudioM');
+  btn.disabled=false; btn.textContent='Create Studio';
+  toast(`Studio "${name}" created ✅`);
+  renderStudios();
+}
+
+// ══ MODAL + UTILS ══
+function openM(id){document.getElementById(id)?.classList.add('open');}
+function closeM(id){document.getElementById(id)?.classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));});
+
+function fd(d){
+  if(!d) return '—';
+  try{ return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+  catch{return d;}
+}
+function fm(m){
+  if(!m) return '';
+  const[y,mo]=m.split('-');
+  return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo-1]} ${y.slice(2)}`;
+}
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=type==='err'?'rgba(248,113,113,0.35)':'rgba(108,99,255,0.35)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

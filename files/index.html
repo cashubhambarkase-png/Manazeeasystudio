@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manazeeasy — Studio Management for Indian Photographers</title>
+<meta name="description" content="The complete studio management platform built for Indian photography studios. Enquiries, bookings, finance, team, invoices — all in one place.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark:#090806;--dark2:#100f0c;--dark3:#181612;--dark4:#201e18;--dark5:#2a271f;
+  --gold:#C9A84C;--gold2:#E2C06A;--gold3:#F5DFA0;
+  --text:#EDE5D5;--text2:#A89880;--text3:#6A6050;
+  --green:#3D8A5A;--red:#9A3030;--blue:#2A508A;
+  --wa:#25D366;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* grain overlay */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.5;}
+
+/* ── NAV ── */
+nav{position:fixed;inset:0 0 auto;z-index:200;padding:22px 72px;display:flex;align-items:center;justify-content:space-between;transition:all .35s ease;}
+nav.s{background:rgba(9,8,6,.93);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(201,168,76,.07);padding:14px 72px;}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.logo-gem{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--dark);font-style:italic;flex-shrink:0;}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--text);letter-spacing:.03em;}
+.nav-mid{display:flex;gap:36px;align-items:center;}
+.nav-mid a{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-decoration:none;font-weight:500;transition:color .2s;}
+.nav-mid a:hover{color:var(--gold);}
+.nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);padding:10px 26px;border-radius:8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:all .2s;}
+.nav-cta:hover{box-shadow:0 8px 28px rgba(201,168,76,.3);transform:translateY(-1px);}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.ham span{display:block;width:22px;height:1.5px;background:var(--text);transition:.3s;}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 40px 80px;position:relative;overflow:hidden;}
+.h-bg{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 60% at 50% 90%,rgba(201,168,76,.07),transparent 60%),
+             radial-gradient(ellipse 40% 40% at 15% 25%,rgba(201,168,76,.04),transparent 55%),
+             radial-gradient(ellipse 35% 35% at 85% 15%,rgba(201,168,76,.03),transparent 55%);}
+.h-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(201,168,76,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.035) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 75% 65% at 50% 50%,black,transparent);}
+
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);border-radius:100px;padding:7px 20px;font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:34px;animation:fu .8s .1s both;}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);}
+
+h1.headline{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,8.5vw,7rem);line-height:.94;letter-spacing:-.015em;color:var(--text);max-width:920px;animation:fu .9s .2s both;}
+h1.headline em{font-style:italic;color:var(--gold);}
+h1.headline .dev{font-family:'Noto Sans Devanagari',sans-serif;font-style:normal;font-size:.82em;}
+
+.h-sub{font-size:clamp(.88rem,1.8vw,1.05rem);color:var(--text2);max-width:500px;line-height:1.82;margin:28px auto 0;animation:fu .9s .35s both;}
+
+.h-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:46px;animation:fu .9s .5s both;}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);padding:15px 38px;border-radius:10px;font-size:.86rem;font-weight:700;letter-spacing:.04em;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:all .25s;}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(201,168,76,.28);}
+.btn-o{border:1px solid rgba(201,168,76,.25);color:var(--text);padding:15px 38px;border-radius:10px;font-size:.86rem;font-weight:500;text-decoration:none;transition:all .25s;}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.05);}
+
+.h-stats{display:flex;align-items:center;gap:44px;flex-wrap:wrap;justify-content:center;margin-top:60px;animation:fu .9s .65s both;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;color:var(--gold);line-height:1;}
+.stat-l{font-size:.68rem;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-top:4px;}
+.stat-div{width:1px;height:44px;background:rgba(201,168,76,.12);}
+
+/* MOCKUP */
+.mockup-wrap{margin-top:76px;max-width:1020px;width:100%;position:relative;animation:fu 1s .8s both;}
+.mockup{background:var(--dark3);border:1px solid rgba(201,168,76,.14);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(201,168,76,.06),0 50px 100px rgba(0,0,0,.7),0 0 120px rgba(201,168,76,.04);}
+.m-bar{background:var(--dark2);border-bottom:1px solid rgba(201,168,76,.07);padding:12px 18px;display:flex;align-items:center;gap:8px;}
+.m-dot{width:11px;height:11px;border-radius:50%;}
+.m-url{flex:1;background:var(--dark3);border-radius:5px;height:20px;margin-left:14px;opacity:.35;}
+.m-body{display:flex;height:400px;}
+.m-side{width:195px;flex-shrink:0;background:var(--dark2);border-right:1px solid rgba(201,168,76,.07);padding:18px 0;}
+.m-brand{padding:0 16px 14px;border-bottom:1px solid rgba(201,168,76,.07);margin-bottom:10px;}
+.m-bname{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);}
+.m-bcity{font-size:.6rem;color:var(--text3);margin-top:1px;}
+.m-nav{padding:8px 16px;font-size:.7rem;color:var(--text3);display:flex;align-items:center;gap:8px;cursor:default;}
+.m-nav.a{color:var(--gold);background:rgba(201,168,76,.08);border-left:2px solid var(--gold);}
+.m-content{flex:1;padding:22px;overflow:hidden;}
+.m-page-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:16px;}
+.m-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.m-card{background:var(--dark4);border:1px solid rgba(201,168,76,.07);border-radius:9px;padding:11px;position:relative;overflow:hidden;}
+.m-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);}
+.m-card.b::after{background:#5A8AC8;}.m-card.gr::after{background:#3D8A5A;}.m-card.r::after{background:#9A3030;}
+.m-val{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--text);}
+.m-lbl{font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+.m-table{background:var(--dark4);border:1px solid rgba(201,168,76,.07);border-radius:9px;overflow:hidden;}
+.m-tr{padding:9px 13px;border-bottom:1px solid rgba(201,168,76,.05);display:flex;align-items:center;gap:10px;font-size:.7rem;}
+.m-tr:last-child{border:none;}
+.m-badge{padding:2px 8px;border-radius:10px;font-size:.6rem;font-weight:600;white-space:nowrap;}
+.new{background:rgba(90,138,200,.18);color:#7ab4ff;}
+.conf{background:rgba(61,138,90,.18);color:#80d4a0;}
+.cont{background:rgba(154,130,200,.18);color:#c090f8;}
+.mockup-glow{position:absolute;bottom:-50px;left:10%;right:10%;height:100px;background:rgba(201,168,76,.06);filter:blur(50px);border-radius:50%;z-index:-1;}
+
+/* ── FEATURES ── */
+#features{padding:130px 72px;background:var(--dark);}
+.eyebrow{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px;}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4.5vw,3.6rem);line-height:1.04;color:var(--text);letter-spacing:-.01em;}
+.s-title em{font-style:italic;color:var(--gold);}
+.s-sub{font-size:.88rem;color:var(--text2);line-height:1.85;max-width:420px;margin-top:16px;}
+
+.feat-intro{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:72px;}
+.why-box{background:var(--dark3);border:1px solid rgba(201,168,76,.1);border-radius:18px;padding:36px;}
+.why-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);margin-bottom:22px;}
+.why-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;}
+.why-item:last-child{margin-bottom:0;}
+.why-dot{color:var(--gold);font-size:1.1rem;margin-top:1px;flex-shrink:0;}
+.why-text{font-size:.82rem;color:var(--text2);line-height:1.75;}
+.why-text strong{color:var(--text);}
+
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(201,168,76,.05);border-radius:20px;overflow:hidden;border:1px solid rgba(201,168,76,.08);}
+.fc{background:var(--dark2);padding:36px 30px;transition:background .3s;position:relative;overflow:hidden;}
+.fc:hover{background:var(--dark3);}
+.fc::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--gold);transition:height .4s;}
+.fc:hover::before{height:100%;}
+.f-icon{width:50px;height:50px;background:rgba(201,168,76,.09);border:1px solid rgba(201,168,76,.18);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:20px;}
+.f-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--text);margin-bottom:10px;font-weight:500;}
+.f-desc{font-size:.8rem;color:var(--text2);line-height:1.78;}
+.f-chip{display:inline-block;margin-top:14px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:rgba(201,168,76,.08);padding:3px 10px;border-radius:20px;}
+
+/* ── HOW ── */
+#how{padding:130px 72px;background:var(--dark2);position:relative;overflow:hidden;}
+#how::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(201,168,76,.04),transparent 70%);pointer-events:none;}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:72px;position:relative;}
+.steps::after{content:'';position:absolute;top:27px;left:calc(12.5% + 20px);right:calc(12.5% + 20px);height:1px;background:linear-gradient(to right,rgba(201,168,76,.35),rgba(201,168,76,.08));}
+.step{text-align:center;position:relative;}
+.step-n{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);font-weight:700;font-size:1.15rem;font-family:'Cormorant Garamond',serif;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;box-shadow:0 0 0 8px rgba(201,168,76,.07);position:relative;z-index:1;}
+.step-t{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--text);margin-bottom:10px;}
+.step-d{font-size:.78rem;color:var(--text2);line-height:1.75;}
+
+/* ── PRICING ── */
+#pricing{padding:130px 72px;background:var(--dark);}
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:72px;max-width:920px;margin-left:auto;margin-right:auto;}
+.p-card{background:var(--dark2);border:1px solid rgba(201,168,76,.1);border-radius:20px;padding:42px 32px;position:relative;transition:transform .3s,box-shadow .3s;}
+.p-card:hover{transform:translateY(-5px);box-shadow:0 28px 70px rgba(0,0,0,.45);}
+.p-card.hot{border-color:var(--gold);background:linear-gradient(160deg,var(--dark3) 0%,var(--dark2) 100%);box-shadow:0 0 0 1px var(--gold),0 28px 70px rgba(201,168,76,.1);}
+.p-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:4px 16px;border-radius:20px;white-space:nowrap;}
+.p-name{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;}
+.p-price{font-family:'Cormorant Garamond',serif;font-size:3.2rem;font-weight:600;color:var(--text);line-height:1;}
+.p-price span{font-size:1rem;color:var(--text3);font-family:'DM Sans',sans-serif;font-weight:400;}
+.p-tagline{font-size:.76rem;color:var(--text3);margin:10px 0 28px;}
+.p-list{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:34px;}
+.p-list li{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--text2);}
+.p-list li::before{content:'✓';color:var(--gold);font-weight:700;font-size:.82rem;flex-shrink:0;}
+.p-list li.no{color:var(--text3);}
+.p-list li.no::before{content:'—';color:var(--text3);}
+.p-btn{display:block;text-align:center;padding:14px;border-radius:10px;font-size:.8rem;font-weight:600;text-decoration:none;border:1px solid rgba(201,168,76,.22);color:var(--text);transition:all .22s;}
+.p-btn:hover{border-color:var(--gold);color:var(--gold);}
+.p-btn.hot-btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);border:none;}
+.p-btn.hot-btn:hover{box-shadow:0 10px 28px rgba(201,168,76,.28);transform:translateY(-1px);}
+.p-wa-note{text-align:center;margin-top:30px;font-size:.78rem;color:var(--text3);}
+.p-wa-note a{color:var(--gold);text-decoration:none;font-weight:600;}
+
+/* ── TESTIMONIALS ── */
+#testi{padding:130px 72px;background:var(--dark2);}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:72px;}
+.t-card{background:var(--dark3);border:1px solid rgba(201,168,76,.08);border-radius:18px;padding:34px;transition:border-color .3s,transform .3s;}
+.t-card:hover{border-color:rgba(201,168,76,.2);transform:translateY(-3px);}
+.t-stars{color:var(--gold);font-size:.9rem;letter-spacing:3px;margin-bottom:16px;}
+.t-text{font-family:'Cormorant Garamond',serif;font-size:1.08rem;line-height:1.72;color:var(--text);font-style:italic;margin-bottom:22px;}
+.t-author{display:flex;align-items:center;gap:13px;}
+.t-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--dark4),var(--dark5));border:1px solid rgba(201,168,76,.2);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);flex-shrink:0;}
+.t-name{font-size:.84rem;font-weight:600;color:var(--text);}
+.t-studio{font-size:.7rem;color:var(--text3);margin-top:2px;}
+
+/* ── CTA ── */
+#cta{padding:130px 72px;background:var(--dark);text-align:center;position:relative;overflow:hidden;}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 65% 65% at 50% 50%,rgba(201,168,76,.06),transparent 70%);pointer-events:none;}
+.cta-box{background:var(--dark3);border:1px solid rgba(201,168,76,.18);border-radius:26px;padding:80px 72px;max-width:820px;margin:0 auto;position:relative;}
+.cta-box::before{content:'';position:absolute;inset:-1px;border-radius:27px;background:linear-gradient(135deg,rgba(201,168,76,.25),transparent 45%,rgba(201,168,76,.08));z-index:-1;}
+.cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.4rem);color:var(--text);line-height:1.08;margin-bottom:18px;}
+.cta-title em{font-style:italic;color:var(--gold);}
+.cta-sub{font-size:.88rem;color:var(--text2);line-height:1.85;margin-bottom:44px;max-width:500px;margin-left:auto;margin-right:auto;}
+.cta-note{font-size:.7rem;color:var(--text3);margin-top:18px;letter-spacing:.06em;}
+
+/* ── WA FLOAT ── */
+.wa-float{position:fixed;bottom:28px;right:28px;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;z-index:300;box-shadow:0 8px 24px rgba(37,211,102,.35);transition:transform .2s;text-decoration:none;}
+.wa-float:hover{transform:scale(1.1);}
+.wa-float svg{width:28px;height:28px;fill:white;}
+
+/* ── FOOTER ── */
+footer{background:var(--dark2);border-top:1px solid rgba(201,168,76,.07);padding:64px 72px 0;}
+.f-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:52px;margin-bottom:48px;}
+.f-brand-desc{font-size:.8rem;color:var(--text3);line-height:1.75;max-width:260px;margin-top:14px;}
+.f-col h4{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:18px;}
+.f-col a{display:block;font-size:.8rem;color:var(--text2);text-decoration:none;margin-bottom:11px;transition:color .2s;}
+.f-col a:hover{color:var(--gold);}
+.f-wa-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(37,211,102,.09);border:1px solid rgba(37,211,102,.2);border-radius:9px;padding:9px 16px;text-decoration:none;font-size:.76rem;color:#25D366;margin-top:18px;transition:all .2s;}
+.f-wa-btn:hover{background:rgba(37,211,102,.15);}
+.f-bottom{border-top:1px solid rgba(201,168,76,.06);padding:24px 0;display:flex;align-items:center;justify-content:space-between;font-size:.72rem;color:var(--text3);}
+.f-bottom strong{color:var(--gold);}
+
+/* ── ANIMATIONS ── */
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+/* Reveal animations - content always visible, animation is enhancement only */
+/* All sections always fully visible — no animation hiding */
+section,footer,.feat-intro,.fg,.steps,.p-grid,.t-grid,.cta-box,.f-grid,
+.feat-intro>*,.fg>*,.steps>*,.p-grid>*,.t-grid>*{
+  opacity:1!important;transform:none!important;visibility:visible!important;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  nav{padding:16px 24px;}nav.s{padding:12px 24px;}
+  .nav-mid,.nav-cta{display:none;}
+  .ham{display:flex;}
+  #hero{padding:110px 24px 60px;}
+  #features,#how,#pricing,#testi,#cta{padding:80px 24px;}
+  .feat-intro{grid-template-columns:1fr;gap:40px;}
+  .fg{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr 1fr;gap:24px;}
+  .steps::after{display:none;}
+  .p-grid{grid-template-columns:1fr;max-width:420px;}
+  .t-grid{grid-template-columns:1fr;}
+  .cta-box{padding:48px 28px;}
+  footer{padding:48px 24px 0;}
+  .f-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .f-bottom{flex-direction:column;gap:8px;text-align:center;padding:20px 0;}
+  .mockup-wrap{margin-top:56px;}
+  .m-body{height:280px;}
+  .m-side{width:140px;}
+  .m-cards{grid-template-columns:repeat(2,1fr);}
+  .stat-div{display:none;}
+  .h-stats{gap:24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/918888546050?text=Hi! I want to know more about Manazeeasy." target="_blank" class="wa-float" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="/" class="logo">
+    <div class="logo-gem">M</div>
+    <span class="logo-name">Manazeeasy</span>
+  </a>
+  <div class="nav-mid">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#testi">Studios</a>
+  </div>
+  <a href="/app.html" class="nav-cta">Sign In →</a>
+  <button class="ham" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="h-bg"></div>
+  <div class="h-grid"></div>
+
+  <div class="pill">For Indian Photography Studios · भारत का #1 Studio App</div>
+
+  <h1 class="headline">
+    Capture <em>Moments.</em><br>
+    Manage Your <span class="dev">स्टूडियो</span><br>
+    Like a Pro.
+  </h1>
+
+  <p class="h-sub">
+    Enquiries, bookings, quotations, invoices, team, finance — everything your photography studio needs, in one beautiful platform built for India.
+  </p>
+
+  <div class="h-btns">
+    <a href="/app.html?action=register" class="btn-g">
+      Start Free — 14 Days
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="/app.html" class="btn-o">Sign In to Your Studio →</a>
+  </div>
+
+  <div class="h-stats">
+    <div class="stat">
+      <div class="stat-n" data-count="500">0</div>
+      <div class="stat-l">Events Managed</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n" data-count="50">0</div>
+      <div class="stat-l">Studios Onboarded</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n">14 Day</div>
+      <div class="stat-l">Free Trial</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n">₹0</div>
+      <div class="stat-l">Setup Cost</div>
+    </div>
+  </div>
+
+  <div class="mockup-wrap">
+    <div class="mockup">
+      <div class="m-bar">
+        <div class="m-dot" style="background:#FF5F57"></div>
+        <div class="m-dot" style="background:#FEBC2E"></div>
+        <div class="m-dot" style="background:#28C840"></div>
+        <div class="m-url"></div>
+      </div>
+      <div class="m-body">
+        <div class="m-side">
+          <div class="m-brand">
+            <div class="m-bname">मैत्री Photos</div>
+            <div class="m-bcity">Chh. Sambhajinagar</div>
+          </div>
+          <div class="m-nav a"><span>📊</span> Dashboard</div>
+          <div class="m-nav"><span>📋</span> Enquiries</div>
+          <div class="m-nav"><span>📅</span> Confirmed Events</div>
+          <div class="m-nav"><span>🎉</span> Successful Events</div>
+          <div class="m-nav"><span>💰</span> Finance</div>
+          <div class="m-nav"><span>👥</span> Team</div>
+          <div class="m-nav"><span>📈</span> Reports</div>
+          <div class="m-nav"><span>⚙️</span> Settings</div>
+        </div>
+        <div class="m-content">
+          <div class="m-page-title">Good morning, Prashant 🙏</div>
+          <div class="m-cards">
+            <div class="m-card"><div class="m-val">12</div><div class="m-lbl">Enquiries</div></div>
+            <div class="m-card b"><div class="m-val">8</div><div class="m-lbl">Upcoming</div></div>
+            <div class="m-card gr"><div class="m-val">₹2.4L</div><div class="m-lbl">Revenue</div></div>
+            <div class="m-card r"><div class="m-val">₹45K</div><div class="m-lbl">Pending</div></div>
+          </div>
+          <div class="m-table">
+            <div class="m-tr" style="font-size:.58rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,.06);">
+              <span style="flex:1">Client</span><span style="flex:1">Event</span><span>Status</span>
+            </div>
+            <div class="m-tr"><span style="flex:1">Rohit Sharma</span><span style="flex:1;color:var(--text3)">Wedding · Mar 15</span><span class="m-badge new">New</span></div>
+            <div class="m-tr"><span style="flex:1">Priya Patil</span><span style="flex:1;color:var(--text3)">Pre-Wedding · Mar 20</span><span class="m-badge conf">Confirmed</span></div>
+            <div class="m-tr"><span style="flex:1">Anil Deshmukh</span><span style="flex:1;color:var(--text3)">Birthday · Feb 28</span><span class="m-badge cont">Contacted</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mockup-glow"></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="feat-intro>
+    <div>
+      <div class="eyebrow">What You Get</div>
+      <h2 class="s-title">Everything your studio<br>needs to <em>thrive</em></h2>
+      <p class="s-sub">Built for Indian photographers — not a generic tool adapted for you, but something designed from the ground up for your workflow.</p>
+    </div>
+    <div class="why-box">
+      <div class="why-title">Why Manazeeasy?</div>
+      <div class="why-item"><div class="why-dot">✦</div><div class="why-text"><strong>Made for India</strong> — Indian event types, ₹ currency, UPI, Marathi/Hindi support built in</div></div>
+      <div class="why-item"><div class="why-dot">✦</div><div class="why-text"><strong>Zero setup cost</strong> — start in 5 minutes, no tech skills, no credit card for trial</div></div>
+      <div class="why-item"><div class="why-dot">✦</div><div class="why-text"><strong>One platform</strong> — replace WhatsApp notebook chaos with a professional system</div></div>
+      <div class="why-item"><div class="why-dot">✦</div><div class="why-text"><strong>Works on mobile</strong> — manage your studio from anywhere, any device, any time</div></div>
+    </div>
+  </div>
+
+  <div class="fg>
+    <div class="fc"><div class="f-icon">📋</div><div class="f-title">Enquiry Pipeline</div><div class="f-desc">Track every lead from New → Contacted → Confirmed → Lost. Generate PDF quotations directly from the enquiry. Package or itemized pricing, your choice.</div><div class="f-chip">Pipeline View</div></div>
+    <div class="fc"><div class="f-icon">📄</div><div class="f-title">Professional Quotations</div><div class="f-desc">Beautiful PDF quotations with your GST, PAN, address. Sequential numbering (QT-2501-001). Share via WhatsApp in one tap. Clients receive a polished document.</div><div class="f-chip">PDF + WhatsApp</div></div>
+    <div class="fc"><div class="f-icon">📅</div><div class="f-title">6-Tab Booking Modal</div><div class="f-desc">Event → Services → Team → Kit → Tracking → Payment. Track work status from Shooting Pending all the way to Delivered. Full project lifecycle in one place.</div><div class="f-chip">Work Status Tracking</div></div>
+    <div class="fc"><div class="f-icon">🖨️</div><div class="f-title">GST-Ready Invoices</div><div class="f-desc">Professional invoices with your studio name, GST, PAN, address. Sequential invoice numbers (INV-2501-001). Advance payments auto-logged to Finance.</div><div class="f-chip">GST & PAN Ready</div></div>
+    <div class="fc"><div class="f-icon">💰</div><div class="f-title">Finance & P&L</div><div class="f-desc">Income, expenses, project-wise profit & loss. Monthly analytics, category breakdown. Know your revenue, pending collections, and profit — in real time.</div><div class="f-chip">Real-time Analytics</div></div>
+    <div class="fc"><div class="f-icon">👥</div><div class="f-title">Team & HR</div><div class="f-desc">Visual card-based team assignment per shoot. Employee module with payroll calculation, attendance tracking, bank details. Full HR for your studio staff.</div><div class="f-chip">HR + Payroll</div></div>
+    <div class="fc"><div class="f-icon">🎉</div><div class="f-title">Successful Events</div><div class="f-desc">All delivered projects with revenue summary. Send clients a beautiful bilingual Congratulations PDF — a heartfelt thank-you for trusting you with their memories.</div><div class="f-chip">Client Appreciation</div></div>
+    <div class="fc"><div class="f-icon">📦</div><div class="f-title">Equipment Tracking</div><div class="f-desc">Searchable equipment picker with checkboxes. Assign cameras, lenses, drones to specific shoots. Track all assets with purchase value, current value, and status.</div><div class="f-chip">Asset Management</div></div>
+    <div class="fc"><div class="f-icon">🗂️</div><div class="f-title">Project Tracking</div><div class="f-desc">Selection sent/received dates, editor assignment, editing status, target delivery, final delivery date, client feedback rating and notes — all in one booking.</div><div class="f-chip">Post-Production Flow</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div style="text-align:center">
+    <div class="eyebrow">Simple to Start</div>
+    <h2 class="s-title" style="text-align:center">Running in <em>5 minutes</em></h2>
+    <p class="s-sub" style="margin:16px auto 0;text-align:center">No technical knowledge needed. No installation. No credit card. Just open and go.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><div class="step-t">Register Your Studio</div><div class="step-d">Enter your studio name, city, create a login. 14-day free trial starts instantly with demo data loaded.</div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-t">Add Team & Services</div><div class="step-d">Add team members, build your service catalogue, set your deliverables master list and pricing.</div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-t">Manage Bookings</div><div class="step-d">Add enquiries, generate quotations, confirm bookings, assign team, track deliverables — all in one flow.</div></div>
+    <div class="step"><div class="step-n">4</div><div class="step-t">Invoice & Grow</div><div class="step-d">Generate GST-ready invoices, track payments, analyse P&L, and send congratulations to happy clients.</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div style="text-align:center">
+    <div class="eyebrow">Simple Pricing</div>
+    <h2 class="s-title" style="text-align:center">Affordable for every <em>studio</em></h2>
+    <p class="s-sub" style="margin:16px auto 0;text-align:center">14-day free trial. No credit card. Cancel anytime. WhatsApp us to upgrade instantly.</p>
+  </div>
+  <div class="p-grid">
+    <div class="p-card">
+      <div class="p-name">Basic</div>
+      <div class="p-price">₹499<span>/mo</span></div>
+      <div class="p-tagline">Perfect for solo photographers</div>
+      <ul class="p-list">
+        <li>Up to 1 users</li>
+        <li>Enquiries & pipeline</li>
+        <li>Bookings & events</li>
+        <li>Quotations & invoices PDF</li>
+        <li>Finance tracking</li>
+        <li>Team management</li>
+        <li class="no">Assets & equipment</li>
+        <li class="no">Employees & HR</li>
+        <li class="no">Reports & analytics</li>
+      </ul>
+      <a href="/app.html?action=register" class="p-btn">Start Free Trial</a>
+    </div>
+    <div class="p-card hot">
+      <div class="p-badge">⭐ Most Popular</div>
+      <div class="p-name">Pro</div>
+      <div class="p-price">₹999<span>/mo</span></div>
+      <div class="p-tagline">For growing studios</div>
+      <ul class="p-list">
+        <li>Up to 3 users</li>
+        <li>All Basic features</li>
+        <li>Assets & equipment tracking</li>
+        <li>Employees & HR module</li>
+        <li>Payroll & attendance</li>
+        <li>Services catalogue</li>
+        <li>Deliverables master</li>
+        <li>Reports & P&L analytics</li>
+        <li>Successful events tab</li>
+      </ul>
+      <a href="/app.html?action=register" class="p-btn hot-btn">Start Free Trial</a>
+    </div>
+    <div class="p-card">
+      <div class="p-name">Studio+</div>
+      <div class="p-price">₹1,999<span>/mo</span></div>
+      <div class="p-tagline">For established studios</div>
+      <ul class="p-list">
+        <li>Up to 10 users</li>
+        <li>All Pro features</li>
+        <li>Priority WhatsApp support</li>
+        <li>Multiple user roles</li>
+        <li>Receptionist & team lead access</li>
+        <li>Excel import & export</li>
+        <li>Custom plan configuration</li>
+        <li>Annual discount available</li>
+        <li>Dedicated onboarding</li>
+      </ul>
+      <a href="https://wa.me/918888546050?text=Hi! I'm interested in Manazeeasy Studio+ plan." target="_blank" class="p-btn">Contact Us →</a>
+    </div>
+  </div>
+  <p class="p-wa-note">📱 Upgrade via WhatsApp: <a href="https://wa.me/918888546050" target="_blank">+91 88885 46050</a> &nbsp;·&nbsp; We respond within 2 hours</p>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testi">
+  <div style="text-align:center">
+    <div class="eyebrow">Studio Stories</div>
+    <h2 class="s-title" style="text-align:center">Studios that <em>love</em> Manazeeasy</h2>
+  </div>
+  <div class="t-grid">
+    <div class="t-card">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"पहले सब WhatsApp और notebook पर manage करता था। अब सब एक जगह — enquiries, bookings, finance, invoices सब Manazeeasy पर। This is the best investment for any studio."</div>
+      <div class="t-author"><div class="t-av">P</div><div><div class="t-name">Prashant Wagh</div><div class="t-studio">मैत्री Photos · Chh. Sambhajinagar</div></div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"The quotation and invoice PDF quality is outstanding. My clients always comment on how professional it looks. The 6-tab booking modal keeps everything organised beautifully."</div>
+      <div class="t-author"><div class="t-av">R</div><div><div class="t-name">Rahul Deshmukh</div><div class="t-studio">RD Photography · Nashik</div></div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"Finance tracking and P&L reports changed how I run my business. Now I know exactly which shoots are profitable. The congratulations PDF to clients is a beautiful touch — they love it."</div>
+      <div class="t-author"><div class="t-av">A</div><div><div class="t-name">Amit Kulkarni</div><div class="t-studio">AK Moments · Aurangabad</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-box>
+    <div class="eyebrow" style="text-align:center">Start Today — It's Free</div>
+    <h2 class="cta-title">Your studio deserves<br>better than a <em>notebook</em></h2>
+    <p class="cta-sub">Join Indian photography studios already running their business professionally with Manazeeasy. 14 days completely free — no card, no commitment, no hassle.</p>
+    <div class="h-btns" style="margin-top:0">
+      <a href="/app.html?action=register" class="btn-g">Create Free Account →</a>
+      <a href="https://wa.me/918888546050?text=Hi! I want to know more about Manazeeasy." target="_blank" class="btn-o">📱 Talk to Us on WhatsApp</a>
+    </div>
+    <div class="cta-note">✓ 14-day free trial &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; ✓ Setup in 5 minutes &nbsp;·&nbsp; ✓ WhatsApp support</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-grid">
+    <div>
+      <a href="/" class="logo" style="text-decoration:none;margin-bottom:4px;display:inline-flex;">
+        <div class="logo-gem">M</div>
+        <span class="logo-name" style="margin-left:11px;">Manazeeasy</span>
+      </a>
+      <p class="f-brand-desc">The complete studio management platform built for Indian photography studios. Developed by VS Business Solutions.</p>
+      <a href="https://wa.me/918888546050" target="_blank" class="f-wa-btn">📱 +91 88885 46050</a>
+    </div>
+    <div class="f-col">
+      <h4>Product</h4>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#how">How It Works</a>
+      <a href="/app.html?action=register">Free Trial</a>
+    </div>
+    <div class="f-col">
+      <h4>Studios</h4>
+      <a href="/app.html">Studio Login</a>
+      <a href="#testi">Success Stories</a>
+      <a href="https://wa.me/918888546050">WhatsApp Support</a>
+      <a href="/cdn-cgi/l/email-protection#dab7bbb4bba0bfbfbba9a3e8eae8ec9abdb7bbb3b6f4b9b5b7">Email Us</a>
+    </div>
+    <div class="f-col">
+      <h4>Contact</h4>
+      <a href="https://wa.me/918888546050" target="_blank">+91 88885 46050</a>
+      <a href="/cdn-cgi/l/email-protection#1a777b747b607f7f7b6963282a282c5a7d777b737634797577"><span class="__cf_email__" data-cfemail="533e323d3229363632202a6163616513343e323a3f7d303c3e">[email&#160;protected]</span></a>
+      <a href="https://wa.me/918888546050?text=Hi! I want to upgrade my Manazeeasy plan." target="_blank">Upgrade Plan</a>
+    </div>
+  </div>
+  <div class="f-bottom">
+    <span>© 2025 Manazeeasy &nbsp;·&nbsp; Developed by <strong>VS Business Solutions</strong></span>
+    <span>Made with ❤️ for Indian Photography Studios</span>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Nav scroll
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>50));
+
+// Mobile menu
+function toggleMenu(){
+  const m=document.querySelector('.nav-mid');
+  const open=m.style.display==='flex';
+  m.style.cssText=open?'':'display:flex;flex-direction:column;position:fixed;top:60px;left:0;right:0;background:rgba(9,8,6,.97);padding:24px;gap:20px;border-bottom:1px solid rgba(201,168,76,.1);z-index:199;';
+}
+
+// Subtle scroll animation on section headings — never hides content
+document.querySelectorAll('section').forEach(sec=>{
+  sec.style.opacity='1';
+  sec.style.transform='none';
+});
+
+// Counter animation
+if('IntersectionObserver' in window){
+  const cio=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const el=e.target,target=+el.dataset.count;
+      let n=0;const step=target/55;
+      const t=setInterval(()=>{n+=step;if(n>=target){el.textContent=target+'+';clearInterval(t);}else el.textContent=Math.floor(n)+'+';},18);
+      cio.unobserve(el);
+    });
+  },{threshold:0.3});
+  document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+}
+</script>
+</body>
+</html>
